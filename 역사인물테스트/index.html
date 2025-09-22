@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cnsa미니언즈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .progress-bar {
+            background: #ecf0f1;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .question {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+        }
+
+        .start-screen, .result-screen {
+            text-align: center;
+        }
+
+        .start-screen h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .result-screen {
+            display: none;
+        }
+
+        .result-screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            object-fit: cover;
+            border: 5px solid #667eea;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .result-title {
+            font-size: 28px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .result-subtitle {
+            font-size: 18px;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .result-description {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: left;
+            line-height: 1.8;
+            font-size: 16px;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        .characteristics {
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .characteristics h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .characteristics p {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .question {
+                font-size: 18px;
+            }
+            
+            .option {
+                padding: 15px;
+                font-size: 14px;
+            }
+            
+            .result-image {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- 시작 화면 -->
+        <div class="start-screen" id="startScreen">
+            <h1>나와 비슷한 역사 인물 찾기</h1>
+            <p>cnsa 20523 이보람 20924장예진</p>
+            
+            <!-- 사용자 정보 입력 폼 -->
+            <div class="user-info-form" style="margin: 20px 0;">
+                <select id="userGrade" style="width: 48%; padding: 12px; margin: 5px 1%; border: 2px solid #e9ecef; border-radius: 10px; font-size: 16px; background: white;">
+                    <option value="">학년 선택</option>
+                    <option value="1학년">1학년</option>
+                    <option value="2학년">2학년</option>
+                    <option value="3학년">3학년</option>
+                    <option value="기타">기타</option>
+                </select>
+                
+                <select id="userGender" style="width: 48%; padding: 12px; margin: 5px 1%; border: 2px solid #e9ecef; border-radius: 10px; font-size: 16px; background: white;">
+                    <option value="">성별 선택</option>
+                    <option value="남성">남성</option>
+                    <option value="여성">여성</option>
+                </select>
+            </div>
+            
+            <button class="start-btn" onclick="startTest()">테스트 시작하기</button>
+        <br><p>충남삼성고 11기 학생이 제작한 웹사이트입니다.</p>
+        <p>테스트 결과는 보고서 제출에 활용됩니다.</p>
+        </div>
+    
+        <!-- 진행 바 -->
+        <div class="progress-bar" id="progressBar" style="display: none;">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <!-- 질문 화면들 -->
+        <div class="question-container" id="question1">
+            <div class="question-number">질문 1/10</div>
+            <div class="question">새 프로젝트를 시작할 때 당신의 접근 방식은?</div>
+            <div class="options">
+                <div class="option" onclick="selectAnswer(1, 2)">다른 사람들이 한 결과를 먼저 보고 이와 비슷한 방향성을 고려한다</div>
+                <div class="option" onclick="selectAnswer(1, 1)">다른 사람이 내 프로젝트를 어떻게 바라볼지를 먼저 생각한다</div>
+                <div class="option" onclick="selectAnswer(1, 3)">구체적인 계획을 통해 체계적으로 접근한다</div>
+                <div class="option" onclick="selectAnswer(1, 4)">깊게 고민하는 것을 싫어해 과감한 결단력으로 빠르게 끝낸다</div>
+                <div class="option" onclick="selectAnswer(1, 5)">생각나는 아이디어를 최대한 많이 적으면서 창의적인 생각을 이끌어낸다</div>
+            </div>
+        </div>
+
+        <div class="question-container" id="question2">
+            <div class="question-number">질문 2/10</div>
+            <div class="question">당신은 리더입니다. 좀비 사태에 직면했을 때 당신의 대처법은?</div>
+            <div class="options">
+                <div class="option" onclick="selectAnswer(2, 1)">모두가 납득할 만한 규칙부터 세워 질서를 잡는다</div>
+                <div class="option" onclick="selectAnswer(2, 2)">영화에서 봤던 대로 행동한다</div>
+                <div class="option" onclick="selectAnswer(2, 3)">좀비를 관찰한 다음 최선의 탈출 계획을 세운다</div>
+                <div class="option" onclick="selectAnswer(2, 4)">강력한 카리스마로 사람들을 집중시킨다</div>
+                <div class="option" onclick="selectAnswer(2, 5)">좀비를 무찌를 수 있는 새로운 무기를 개조한다</div>
+            </div>
+        </div>
+
+        <div class="question-container" id="question3">
+            <div class="question-number">질문 3/10</div>
+            <div class="question">당신은 현재 한 나라의 왕입니다. 가장 먼저 해야 할 일은?</div>
+            <div class="options">
+                <div class="option" onclick="selectAnswer(3, 1)">평등한 법을 세우고 지키기</div>
+                <div class="option" onclick="selectAnswer(3, 2)">모범적인 왕실을 선보여 백성들이 자발적으로 복종하게 하기</div>
+                <div class="option" onclick="selectAnswer(3, 3)">백성들을 위한 실질적인 정책 마련하기</div>
+                <div class="option" onclick="selectAnswer(3, 4)">강력한 통치술로 백성들을 이끌어나가기</div>
+                <div class="option" onclick="selectAnswer(3, 5)">기존의 제도를 없애고 혁신적 변화 추구하기</div>
+            </div>
+        </div>
+
+        <div class="question-container" id="question4">
+            <div class="question-number">질문 4/10</div>
+            <div class="question">당신은 현재 판사입니다. 바람핀 애인을 폭행한 피고에게 내릴 판결은?</div>
+            <div class="options">
+                <div class="option" onclick="selectAnswer(4, 4)">바람핀 애인은 용서할 수 없다. 피고 무죄!</div>
+                <div class="option" onclick="selectAnswer(4, 2)">피고의 심정도 이해하지만, 폭행은 좀... 가벼운 벌금형으로 마무리</div>
+                <div class="option" onclick="selectAnswer(4, 3)">폭행은 안 되지... 그럼 법이 왜 있어? 법대로 판결</div>
+                <div class="option" onclick="selectAnswer(4, 1)">다 모르겠고 칼퇴하고 싶으니까 속전속결 판결</div>
+                <div class="option" onclick="selectAnswer(4, 5)">피고에게 벌금을 물지만, 바람난 애인에게 반성문 100장 써오게 하기</div>
+            </div>
+        </div>
+
+        <div class="question-container" id="question5">
+            <div class="question-number">질문 5/10</div>
+            <div class="question">가장 추구하는 인생의 가치는?</div>
+            <div class="options">
+                <div class="option" onclick="selectAnswer(5, 1)">사교적인 삶</div>
+                <div class="option" onclick="selectAnswer(5, 2)">안정감 있는 삶</div>
+                <div class="option" onclick="selectAnswer(5, 3)">돈 많은 삶</div>
+                <div class="option" onclick="selectAnswer(5, 4)">명예로운 삶</div>
+                <div class="option" onclick="selectAnswer(5, 5)">자유로운 삶</div>
+            </div>
+        </div>
+
+        <div class="question-container" id="question6">
+            <div class="question-number">질문 6/10</div>
+            <div class="question">당신은 한 아이의 부모입니다. 아이에게 어떤 것을 먼저 알려주고 싶나요?</div>
+            <div class="options">
+                <div class="option" onclick="selectAnswer(6, 1)">타인을 사랑하는 법</div>
+                <div class="option" onclick="selectAnswer(6, 2)">스스로 화를 다스리는 법</div>
+                <div class="option" onclick="selectAnswer(6, 3)">남을 배려할 줄 아는 법</div>
+                <div class="option" onclick="selectAnswer(6, 4)">수학과 영어</div>
+                <div class="option" onclick="selectAnswer(6, 5)">글을 쓰는 법</div>
+            </div>
+        </div>
+
+        <div class="question-container" id="question7">
+            <div class="question-number">질문 7/10</div>
+            <div class="question">애인의 가장 정 떨어지는 행동은?</div>
+            <div class="options">
+                <div class="option" onclick="selectAnswer(7, 1)">더치페이 하자 하고 200원씩 덜 보내기</div>
+                <div class="option" onclick="selectAnswer(7, 2)">웃어른께 예의 없이 굴기</div>
+                <div class="option" onclick="selectAnswer(7, 3)">자주 맞춤법 틀리기</div>
+                <div class="option" onclick="selectAnswer(7, 4)">고집부리며 내 의견 묵살하기</div>
+                <div class="option" onclick="selectAnswer(7, 5)">약속 시간 안 지키기</div>
+            </div>
+        </div>
+
+        <div class="question-container" id="question8">
+            <div class="question-number">질문 8/10</div>
+            <div class="question">가장 매력적인 말을 고르세요</div>
+            <div class="options">
+                <div class="option" onclick="selectAnswer(8, 1)">"신은 평범한 사람들을 좋아한다. 그것이 바로 그 분께서 보통 사람들을 이렇게 많이 창조하신 이유다."</div>
+                <div class="option" onclick="selectAnswer(8, 2)">"어디를 가든지 마음을 다해 가라."</div>
+                <div class="option" onclick="selectAnswer(8, 3)">"무엇이든 넓게 경험하고 파고들어 스스로를 귀한 존재로 만들어라."</div>
+                <div class="option" onclick="selectAnswer(8, 4)">"승리는 가장 끈기 있는 자에게 돌아간다."</div>
+                <div class="option" onclick="selectAnswer(8, 5)">"당신이 상상할 수 있는 것은 모두 현실이 된다."</div>
+            </div>
+        </div>
+
+        <div class="question-container" id="question9">
+            <div class="question-number">질문 9/10</div>
+            <div class="question">당신이 가장 싫어하는 상황은?</div>
+            <div class="options">
+                <div class="option" onclick="selectAnswer(9, 1)">사람들이 서로 다투고 갈등하는 상황</div>
+                <div class="option" onclick="selectAnswer(9, 2)">예의 없고 무례한 사람들을 마주하는 상황</div>
+                <div class="option" onclick="selectAnswer(9, 3)">계획 없이 즉흥적으로 진행되는 혼란스러운 상황</div>
+                <div class="option" onclick="selectAnswer(9, 4)">내 의견이 무시당하고 소외되는 상황</div>
+                <div class="option" onclick="selectAnswer(9, 5)">똑같은 일을 반복해야 하는 지루한 상황</div>
+            </div>
+        </div>
+
+        <div class="question-container" id="question10">
+            <div class="question-number">질문 10/10</div>
+            <div class="question">술자리에서 당신의 모습은?</div>
+            <div class="options">
+                <div class="option" onclick="selectAnswer(10, 1)">모든 사람이 즐겁게 놀 수 있게 분위기를 조성한다</div>
+                <div class="option" onclick="selectAnswer(10, 2)">웃어른에게 예의를 지키며 차분하게 대화한다</div>
+                <div class="option" onclick="selectAnswer(10, 3)">적당히 마시고 다음날 일정을 고려해 일찍 집에 간다</div>
+                <div class="option" onclick="selectAnswer(10, 4)">신나게 놀고 분위기를 주도하며 마지막까지 남아있다</div>
+                <div class="option" onclick="selectAnswer(10, 5)">평소와 전혀 다른 모습을 보여주며 즉흥적으로 행동한다</div>
+            </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div class="result-screen" id="resultScreen">
+            <img class="result-image" id="resultImage" src="" alt="역사인물">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-subtitle" id="resultSubtitle"></div>
+            <div class="characteristics">
+                <h3>핵심 특성</h3>
+                <p id="resultCharacteristics"></p>
+            </div>
+            <div class="result-description" id="resultDescription"></div>
+            <button class="restart-btn" onclick="restartTest()">다시 테스트하기</button>
+            <p>검사에 참여해주셔서 감사합니다</p>
+            <p>오류 및 문의사항: lrqurpzxq@gmail.com</p>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let totalScore = 0;
+        let userAnswers = [];
+        const totalQuestions = 10;
+        
+        const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwqdub-gq7zJd1BFtITMSelEXPL1oD0yqSy7vVgXCeiOtsdcvNCclhDBloS3C5JS5Oa4w/exec'
+        const results = {
+            lincoln: {
+                title: "링컨형",
+                subtitle: "따뜻한 휴머니스트",
+                characteristics: "포용력, 소통 능력, 평등정신, 공감능력",
+                description: "당신은 모든 사람을 소중히 여기고 함께 행복하기를 원하는 진정한 휴머니스트입니다. 다른 사람의 시선을 배려하고, 갈등 상황에서도 대화와 이해를 통해 해결하려 합니다. 평범한 사람들의 소중함을 알고, 모두가 평등하게 대우받기를 바라는 따뜻한 마음의 소유자입니다. 진정한 민주주의 정신을 실천하는 리더의 자질을 가지고 있습니다.",
+                image: "스크린샷 2025-09-21 225737.png",
+                range: [10, 18]
+            },
+            confucius: {
+                title: "공자형",
+                subtitle: "지혜로운 도덕가",
+                characteristics: "도덕성, 예의, 전통 중시, 자기 수양",
+                description: "당신은 올바른 가치관과 도덕적 기준을 중시하는 현명한 사람입니다. 예의와 질서를 중요하게 생각하며, 전통적 지혜에서 삶의 지침을 찾습니다. 감정을 다스리고 마음의 평정을 유지하려 노력하며, 다른 사람들에게도 선한 영향을 주고 싶어 합니다. 안정적이고 조화로운 관계를 추구하며, 인격 수양을 통한 자기완성을 꿈꾸는 성인군자의 기질을 가지고 있습니다.",
+                image: "스크린샷 2025-09-21 225756.png",
+                range: [19, 27]
+            },
+            sejong: {
+                title: "세종대왕형",
+                subtitle: "실용적 완벽주의자",
+                characteristics: "체계적 사고, 실용주의, 계획성, 책임감",
+                description: "당신은 모든 일을 체계적이고 계획적으로 처리하는 완벽주의자입니다. 실질적인 효과와 결과를 중시하며, 사람들에게 실제로 도움이 되는 것을 만들어내는 데 탁월한 능력을 보입니다. 디테일을 놓치지 않고 꼼꼼하게 일을 처리하며, 맞춤법 하나까지도 정확히 하려는 성향을 가지고 있습니다. 백성을 사랑하는 마음으로 끊임없이 배우고 발전시키려는 진정한 리더의 자질을 가지고 있습니다.",
+                image: "스크린샷 2025-09-21 225723.png",
+                range: [28, 36]
+            },
+            napoleon: {
+                title: "나폴레옹형",
+                subtitle: "열정적 정복자",
+                characteristics: "카리스마, 결단력, 야심, 승부욕",
+                description: "당신은 강력한 추진력과 넘치는 자신감을 가진 천부적인 리더입니다. 빠른 판단력으로 상황을 주도하며, 다른 사람들을 이끄는 카리스마를 가지고 있습니다. 명예와 성취를 추구하고, 어떤 어려움도 이겨낼 수 있다는 불굴의 의지를 보입니다. 때로는 고집이 세고 자신의 의견을 강하게 관철시키려 하지만, 그만큼 목표에 대한 열정이 뜨겁습니다. '불가능은 없다'는 신념으로 새로운 영역을 정복하려는 야망가입니다.",
+                image: "스크린샷 2025-09-21 225747.png"
+            },
+            picasso: {
+                title: "피카소형",
+                subtitle: "자유로운 창조자",
+                characteristics: "창의성, 자유로움, 독창성, 혁신 정신",
+                description: "당신은 기존의 틀과 관습에 전혀 얽매이지 않는 완전히 자유로운 영혼입니다. 상상력이 무한하고 창의적 아이디어가 끊임없이 샘솟으며, 새롭고 독특한 해결책을 찾아내는 천재성을 가지고 있습니다. 자유로운 삶을 가장 중요하게 생각하고, 약속이나 규칙보다는 영감과 즉흥성을 따르는 경향이 있습니다. 상상하는 모든 것을 현실로 만들어내는 마법 같은 능력을 가진 진정한 예술가이자 혁신가입니다.",
+                image: "스크린샷 2025-09-21 225808.png",
+                range: [46, 50]
+            }
+        };
+
+        function startTest() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('progressBar').style.display = 'block';
+            showQuestion(1);
+        }
+
+        function showQuestion(questionNum) {
+            for (let i = 1; i <= totalQuestions; i++) {
+                document.getElementById(`question${i}`).classList.remove('active');
+            }
+            
+            document.getElementById(`question${questionNum}`).classList.add('active');
+            currentQuestion = questionNum;
+            
+            const progress = (questionNum - 1) / totalQuestions * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function selectAnswer(questionNum, score) {
+            let selectedOption = '';
+            if (score === 1) selectedOption = 'A';
+            else if (score === 2) selectedOption = 'B';
+            else if (score === 3) selectedOption = 'C';
+            else if (score === 4) selectedOption = 'D';
+            else if (score === 5) selectedOption = 'E';
+            
+            userAnswers[questionNum - 1] = selectedOption;
+            totalScore += score;
+            
+            if (questionNum < totalQuestions) {
+                setTimeout(() => {
+                    showQuestion(questionNum + 1);
+                }, 300);
+            } else {
+                setTimeout(() => {
+                    showResult();
+                }, 300);
+            }
+        }
+
+        function showResult() {
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                document.getElementById(`question${i}`).classList.remove('active');
+            }
+            document.getElementById('progressBar').style.display = 'none';
+            
+            // 결과 결정
+            let resultType;
+            if (totalScore >= 10 && totalScore <= 18) {
+                resultType = results.lincoln;
+            } else if (totalScore >= 19 && totalScore <= 27) {
+                resultType = results.confucius;
+            } else if (totalScore >= 28 && totalScore <= 36) {
+                resultType = results.sejong;
+            } else if (totalScore >= 37 && totalScore <= 45) {
+                resultType = results.napoleon;
+            } else {
+                resultType = results.picasso;
+            }
+            
+
+            document.getElementById('resultImage').src = resultType.image;
+            document.getElementById('resultTitle').textContent = resultType.title;
+            document.getElementById('resultSubtitle').textContent = resultType.subtitle;
+            document.getElementById('resultCharacteristics').textContent = resultType.characteristics;
+            document.getElementById('resultDescription').textContent = resultType.description;
+            
+            const resultData = {
+                timestamp: new Date().toLocaleString('ko-KR'),
+                grade: document.getElementById('userGrade').value || '미선택',
+                gender: document.getElementById('userGender').value || '미선택',
+                totalScore: totalScore,
+                resultType: resultType.title,
+                answers: userAnswers
+            };
+            
+            saveToGoogleSheets(resultData);
+            
+            document.getElementById('resultScreen').classList.add('active');
+        }
+
+        function saveToGoogleSheets(data) {
+            if (SHEETS_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE') {
+                console.log('Google Sheets URL이 설정되지 않았습니다.');
+                return;
+            }
+            
+            fetch(SHEETS_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                console.log('데이터 저장 성공:', result);
+            })
+            .catch(error => {
+                console.error('데이터 저장 실패:', error);
+            });
+        }
+
+        function restartTest() {
+     
+            currentQuestion = 0;
+            totalScore = 0;
+            userAnswers = [];
+            
+    
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('startScreen').style.display = 'block';
+            document.getElementById('progressBar').style.display = 'none';
+        
+            document.getElementById('userGrade').value = '';
+            document.getElementById('userGender').value = '';
+            
+            for (let i = 1; i <= totalQuestions; i++) {
+                document.getElementById(`question${i}`).classList.remove('active');
+            }
+            
+            document.getElementById('progress').style.width = '0%';
+        }
+    </script>
+</body>
+</html>
